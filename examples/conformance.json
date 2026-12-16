@@ -1,0 +1,157 @@
+{
+  "version": "1.0",
+  "description": "起始一致性向量。expression 是解码后的表达式主体，expected 为未转文本的求值结果。",
+  "context": {
+    "currentTime": "2026-12-16T09:00:00+08:00"
+  },
+  "expressions": [
+    {
+      "expression": "substr(\"A😀中文\",1,2)",
+      "data": {},
+      "expected": "😀中"
+    },
+    {
+      "expression": "right(\"ABC\",0)",
+      "data": {},
+      "expected": ""
+    },
+    {
+      "expression": "mid(\"ABCDE\",2,2)",
+      "data": {},
+      "expected": "BC"
+    },
+    {
+      "expression": "ellipsis(\"ABCDEFG\",5)",
+      "data": {},
+      "expected": "AB..."
+    },
+    {
+      "expression": "ellipsis(\"ABCD\",2)",
+      "data": {},
+      "expected": ".."
+    },
+    {
+      "expression": "if(isBlank(BatchNo),\"N/A\",BatchNo)",
+      "data": {},
+      "expected": "N/A"
+    },
+    {
+      "expression": "if(true,\"OK\",num(\"bad\"))",
+      "data": {},
+      "expected": "OK"
+    },
+    {
+      "expression": "round(-1.235,2)",
+      "data": {},
+      "expected": -1.24
+    },
+    {
+      "expression": "sum(0.1,0.2)",
+      "data": {},
+      "expected": 0.3
+    },
+    {
+      "expression": "eq(1,\"1\")",
+      "data": {},
+      "expected": false
+    },
+    {
+      "expression": "formatNumber(1234.5,\"#,##0.00\")",
+      "data": {},
+      "expected": "1,234.50"
+    },
+    {
+      "expression": "formatDate(now(),\"yyyyMMdd-HHmmss\")",
+      "data": {},
+      "expected": "20261216-090000"
+    },
+    {
+      "expression": "dateAdd(now(),1,\"day\")",
+      "data": {},
+      "expected": "2026-12-17T01:00:00.000Z"
+    },
+    {
+      "expression": "barPad(\"123\",6,\"0\")",
+      "data": {},
+      "expected": "000123"
+    },
+    {
+      "expression": "num(\" 12\")",
+      "data": {},
+      "error": "TYPE_ERROR"
+    },
+    {
+      "expression": "gt(\"2\",1)",
+      "data": {},
+      "error": "TYPE_ERROR"
+    },
+    {
+      "expression": "checkDigit(\"123\")",
+      "data": {},
+      "error": "UNKNOWN_FUNCTION"
+    },
+    {
+      "expression": "formatDate(\"2026-02-30T00:00:00Z\",\"yyyyMMdd\")",
+      "data": {},
+      "error": "INVALID_DATE"
+    }
+  ],
+  "templates": [
+    {
+      "content": "$${SN}",
+      "data": {
+        "SN": "123"
+      },
+      "expected": "${SN}"
+    },
+    {
+      "content": "${SN}",
+      "data": {
+        "SN": "${now()}"
+      },
+      "expected": "${now()}"
+    },
+    {
+      "content": "${Missing}",
+      "data": {},
+      "error": "MISSING_VALUE"
+    }
+  ],
+  "geometry": [
+    {
+      "input": {
+        "x": 10,
+        "y": 10,
+        "width": 6,
+        "height": 2,
+        "rotation": 90
+      },
+      "expectedBounds": {
+        "left": 8,
+        "top": 10,
+        "right": 10,
+        "bottom": 16
+      }
+    },
+    {
+      "input": {
+        "mm": 25.4,
+        "dpi": 203
+      },
+      "expectedDots": 203
+    },
+    {
+      "input": {
+        "qrMatrixModules": 21,
+        "quietZoneModules": 4,
+        "outerDots": 144
+      },
+      "expected": {
+        "moduleDots": 4,
+        "symbolDots": 116,
+        "paddingBefore": 14,
+        "paddingAfter": 14
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "version": "1.0",
+  "name": "通用信息标签",
+  "unit": "mm",
+  "canvas": {
+    "width": 60,
+    "height": 40
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "x": 3,
+      "y": 3,
+      "width": 54,
+      "height": 5,
+      "content": "编码：${ItemCode}",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 3
+    },
+    {
+      "id": "sn",
+      "type": "text",
+      "x": 3,
+      "y": 10,
+      "width": 32,
+      "height": 5,
+      "content": "${SN}",
+      "fontFamily": "Arial",
+      "fontSize": 2.5
+    },
+    {
+      "id": "divider",
+      "type": "line",
+      "startX": 3,
+      "startY": 16,
+      "endX": 57,
+      "endY": 16,
+      "lineWidth": 0.2
+    },
+    {
+      "id": "batch",
+      "type": "text",
+      "x": 3,
+      "y": 20,
+      "width": 33,
+      "height": 4,
+      "content": "批次：${if(isBlank(BatchNo),\"N/A\",BatchNo)}",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 2.5
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 3,
+      "y": 27,
+      "width": 33,
+      "height": 4,
+      "content": "${formatDate(now(),\"yyyy-MM-dd\")}",
+      "fontFamily": "Arial",
+      "fontSize": 2.5
+    },
+    {
+      "id": "qr",
+      "type": "qrcode",
+      "x": 39,
+      "y": 18,
+      "size": 18,
+      "content": "${SN}",
+      "errorCorrection": "M",
+      "quietZoneModules": 4
+    }
+  ]
+}

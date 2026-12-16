@@ -1,0 +1,51 @@
+{
+  "version": "1.0",
+  "name": "xxx模板",
+  "unit": "mm",
+  "canvas": {
+    "width": 50,
+    "height": 30
+  },
+  "elements": [
+    {
+      "type": "line",
+      "lineStyle": "solid",
+      "lineWidth": 0.1,
+      "startX": 2,
+      "startY": 2,
+      "endX": 45,
+      "endY": 2,
+      "rotation": 0
+    },
+    {
+      "type": "text",
+      "content": "${ItemCode}",
+      "fontFamily": "Microsoft YaHei",
+      "fontSize": 3,
+      "bold": false,
+      "x": 2,
+      "y": 5,
+      "rotation": 0
+    },
+    {
+      "type": "text",
+      "content": "${SN}",
+      "fontFamily": "Arial",
+      "fontSize": 2.5,
+      "bold": true,
+      "x": 2,
+      "y": 10,
+      "rotation": 0
+    },
+    {
+      "type": "qrcode",
+      "content": "${SN}",
+      "size": 12,
+      "x": 2,
+      "y": 15,
+      "rotation": 0,
+      "errorCorrection": "M",
+      "quietZoneModules": 4
+    }
+  ]
+}
