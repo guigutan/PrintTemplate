@@ -27,7 +27,7 @@ common = {
     'rotation': {'enum': [0, 90, 180, 270], 'default': 0},
     'visible': {'oneOf': [{'type': 'boolean'}, {'type': 'string', 'pattern': r'^\$\{[\s\S]+\}$', 'maxLength': 1027}], 'default': True}
 }
-xy = {'x': number(), 'y': number()}
+xy = {'x': number(-1000), 'y': number(-1000)}
 wh = {'width': number(positive=True), 'height': number(positive=True)}
 stroke = {'lineWidth': {**number(0, 10, True), 'default': 0.2},
           'lineStyle': {'const': 'solid', 'default': 'solid'}}
@@ -41,9 +41,9 @@ defs = {
         'align': {'enum': ['left', 'center', 'right'], 'default': 'left'},
         'wrap': {'type': 'boolean', 'default': False},
         'lineHeight': {**number(1, 3), 'default': 1.2},
-        'overflow': {'enum': ['error', 'clip'], 'default': 'error'}},
+        'overflow': {'const': 'clip', 'default': 'clip'}},
         ['x', 'y', 'content', 'fontFamily', 'fontSize']),
-    'line': element('line', {**{key: number() for key in ['startX','startY','endX','endY']}, **stroke},
+    'line': element('line', {**{key: number(-1000) for key in ['startX','startY','endX','endY']}, **stroke},
                     ['startX','startY','endX','endY']),
     'rect': element('rect', {**xy, **wh, **stroke}, ['x','y','width','height']),
     'qrcode': element('qrcode', {**xy, 'size': number(positive=True), 'content': string(4096, 1),

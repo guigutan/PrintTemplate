@@ -71,10 +71,16 @@ extra['elements'] += [
     {'type':'barcode','x':3,'y':18,'width':54,'height':18,'content':'AB12','format':'code128'},
     {'type':'text','x':1,'y':1,'content':'OK','fontFamily':'Arial','fontSize':2,'visible':'${gt(Qty,0)}'}]
 validate(extra,schema)
+# Legal overflow: negative or outside-canvas positions must pass structure checks.
+clipped=deepcopy(template)
+clipped['elements'][0].update(x=-1, y=45, width=100, overflow='clip')
+validate(clipped,schema)
+assert schema['$defs']['text']['properties']['overflow']=={'const':'clip','default':'clip'}
+
 negative=[]
 for field,value in [('unit','px'),('version','2.0'),('typo',True)]:
     bad=deepcopy(template);bad[field]=value;negative.append(bad)
-for field,value in [('fontSize',0),('rotation',45),('visible','false'),('x',-1),('width',0),('fontSize',1.23456),('typo',1)]:
+for field,value in [('fontSize',0),('rotation',45),('visible','false'),('x',-1001),('width',0),('fontSize',1.23456),('typo',1)]:
     bad=deepcopy(template);bad['elements'][0][field]=value;negative.append(bad)
 for bad in negative:
     try: validate(bad,schema)
@@ -104,6 +110,8 @@ for link in parser.links:
     if link.startswith('#'):assert link[1:] in parser.ids,link
     else:assert (ROOT/link).is_file(),link
 assert '<script src="assets/app.js">' in page
+assert 'TEXT_OVERFLOW' not in page and 'OUT_OF_BOUNDS' not in page
+assert '文字溢出不拦截打印' in page
 assert '打印任务' not in page and 'examples/job.json' not in page
 for phrase in ['原始资料兼容与取舍','doc/','参考资料','原资料']:
     assert phrase not in page and phrase not in (ROOT/'SPEC.md').read_text(encoding='utf-8')

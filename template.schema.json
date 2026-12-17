@@ -107,13 +107,13 @@
           "const": "text"
         },
         "x": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
         },
         "y": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
@@ -170,11 +170,8 @@
           "default": 1.2
         },
         "overflow": {
-          "enum": [
-            "error",
-            "clip"
-          ],
-          "default": "error"
+          "const": "clip",
+          "default": "clip"
         }
       },
       "required": [
@@ -220,25 +217,25 @@
           "const": "line"
         },
         "startX": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
         },
         "startY": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
         },
         "endX": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
         },
         "endY": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
@@ -297,13 +294,13 @@
           "const": "rect"
         },
         "x": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
         },
         "y": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
@@ -374,13 +371,13 @@
           "const": "qrcode"
         },
         "x": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
         },
         "y": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
@@ -454,13 +451,13 @@
           "const": "barcode"
         },
         "x": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
         },
         "y": {
-          "minimum": 0,
+          "minimum": -1000,
           "maximum": 1000,
           "type": "number",
           "multipleOf": 0.0001
