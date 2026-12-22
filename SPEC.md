@@ -155,13 +155,39 @@ visible=false 时跳过该元素的内容求值和运行时几何检查；模板
 
 ## 07 / 直线与矩形
 
-line 必填 `startX/startY/endX/endY`，均在 −1000 至 1000 范围内，两个端点不得完全相同。`lineWidth` 默认 0.2mm，必须 >0 且 ≤10；`lineStyle` 默认且仅支持 `solid`。两端使用平头（butt），描边以路径为中心。横线、竖线、斜线均支持。
+### 直线 line
 
-rect 必填 `x/y/width/height`，宽高 >0，其他范围同文本；`lineWidth` 默认 0.2mm，`lineStyle` 仅 solid。矩形路径沿外框内缩半个线宽，保证实际描边外缘恰好等于指定外框，直角连接（miter），线宽不得大于短边。矩形无圆角、无填充。
+| 字段 | 类型 / 默认 | 说明 |
+| --- | --- | --- |
+| startX、startY | number，必填 | −1000 至 1000mm，起点，同时作为旋转锚点 |
+| endX、endY | number，必填 | −1000 至 1000mm，终点；不得与起点完全相同 |
+| lineWidth | number，默认 0.2 | >0 且 ≤10mm，描边宽度 |
+| lineStyle | string，默认 solid | 固定为 solid，实线 |
+
+支持横线、竖线和斜线。两端使用平头（butt），描边以路径为中心。rotation 绕 startX/startY 顺时针旋转，不重新定位。描边或旋转后越出画布的部分裁掉，其余内容继续打印；完全在画布外时不输出该元素，继续处理后续元素。
+
+### 矩形 rect
+
+| 字段 | 类型 / 默认 | 说明 |
+| --- | --- | --- |
+| x、y | number，必填 | −1000 至 1000mm，未旋转外框左上角 |
+| width、height | number，必填 | >0 且 ≤1000mm，矩形外框宽高 |
+| lineWidth | number，默认 0.2 | >0 且 ≤10mm，同时不得大于 width、height 中的较小值 |
+| lineStyle | string，默认 solid | 固定为 solid，实线 |
+
+矩形路径沿外框内缩半个线宽，保证实际描边外缘恰好等于指定外框，直角连接（miter）。矩形无圆角、无填充，不擦除先前绘制的内容。rotation 绕 x/y 旋转；越出画布时裁剪并继续打印。
 
 ## 08 / 二维码 qrcode
 
-必填 `x/y/size/content`，size 为包括静区的正方形外框边长（>0、≤1000mm）。`errorCorrection` 为 L/M/Q/H，默认 M；`quietZoneModules` 为 4–16 的整数，默认 4。不得生成空内容，不得为适配外框而裁剪二维码矩阵或拉伸模块；但元素越出画布时，仍按统一规则裁掉画布外部分并继续打印，裁剪后的二维码可能无法识别。
+| 字段 | 类型 / 默认 | 说明 |
+| --- | --- | --- |
+| x、y | number，必填 | −1000 至 1000mm，未旋转正方形外框左上角 |
+| size | number，必填 | >0 且 ≤1000mm，包括静区的正方形外框边长 |
+| content | string，必填 | 支持固定内容与表达式；求值后不得为空，不自动 trim 或添加字符 |
+| errorCorrection | string，默认 M | L / M / Q / H，二维码纠错等级 |
+| quietZoneModules | integer，默认 4 | 4–16，四周静区宽度，单位为模块 |
+
+不得为适配外框而裁剪二维码矩阵或拉伸模块；但元素越出画布时，仍按统一规则裁掉画布外部分并继续打印，裁剪后的二维码可能无法识别。
 
 编码固定 QR Code Model 2，自动选择最小可容纳版本（1–40），单一 Byte 段，UTF-8，无 BOM；含非 ASCII 字符时必须写 ECI 26，纯 ASCII 时不写 ECI。禁止库自行改成数字或字母数字分段。掩码按 QR 规范最低罚分选择，同分取编号最小者。不得重复转义、拼接 URL 或添加换行。
 
@@ -169,15 +195,19 @@ rect 必填 `x/y/width/height`，宽高 >0，其他范围同文本；`lineWidth`
 
 ## 09 / 条码 barcode
 
-必填 `x/y/width/height/content`。`format` 必填且当前仅 `code128`；width、height 包含静区，不含人眼可读文本。`quietZoneModules` 默认 10，范围 10–30。需要显示字符时另放 text 元素。
+| 字段 | 类型 / 默认 | 说明 |
+| --- | --- | --- |
+| x、y | number，必填 | −1000 至 1000mm，未旋转外框左上角 |
+| width、height | number，必填 | >0 且 ≤1000mm，包括静区，不含人眼可读文本 |
+| content | string，必填 | 支持固定内容与表达式；求值后为 1–256 个 U+0020–U+007E 字符 |
+| format | string，必填 | 当前固定为 code128 |
+| quietZoneModules | integer，默认 10 | 10–30，左右静区宽度，单位为模块 |
 
-v1 Code 128 固定使用子集 B：输入仅 U+0020–U+007E，1–256 字符；起始符 Start B=104，不切换子集，不支持 GS1/FNC。校验值为 `(104 + Σ(codeValue[i] × (i+1))) mod 103`，codeValue=ASCII−32；校验符由引擎生成，不得追加到业务内容。
+需要显示条码字符时另放 text 元素。v1 Code 128 固定使用子集 B：起始符 Start B=104，不切换子集，不支持 GS1/FNC。校验值为 `(104 + Σ(codeValue[i] × (i+1))) mod 103`，codeValue=ASCII−32；校验符由引擎生成，不得追加到业务内容。
 
 n 个字符的总模块数（含静区）为 `11×(n+2)+13+2q`。模块点数取 width 对应点数除总模块数后向下取整；小于 2 报 CODE_TOO_SMALL，条码水平居中，左右余量按二维码规则处理。条高占整个 height。越出画布时按画布边缘裁剪并继续打印，裁剪后的条码可能无法识别。不能为了装入宽度做非整数缩放。引擎应检查所有条码静区与其他可见元素几何外框不相交。
 
 ## 10 / 图片 image
-
-图片作为平铺元素放入 elements，可用于标志、图标或固定插图。支持内嵌 PNG 和 JPEG，不依赖外部文件；图片与其他元素一样按数组顺序绘制，并支持 id、visible、rotation。src 不支持变量或表达式。
 
 | 字段 | 类型 / 默认 | 说明 |
 | --- | --- | --- |
@@ -186,6 +216,8 @@ n 个字符的总模块数（含静区）为 `11×(n+2)+13+2q`。模块点数取
 | src | string，必填 | 完整 Data URI：`data:image/png;base64,...` 或 `data:image/jpeg;base64,...` |
 | fit | string，默认 contain | contain / cover / stretch，见下表 |
 | threshold | integer，默认 128 | 0–255，单色打印的黑白阈值；亮度低于此值输出黑点 |
+
+图片作为平铺元素放入 elements，可用于标志、图标或固定插图。支持内嵌 PNG 和 JPEG，不依赖外部文件；图片与其他元素一样按数组顺序绘制，并支持 id、visible、rotation。src 不支持变量或表达式。
 
 ### 图片来源与解码
 
