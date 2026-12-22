@@ -8,6 +8,9 @@ from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
 import json
+import base64
+import struct
+import zlib
 import re
 import subprocess
 import sys
@@ -16,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 def load(path):
     return json.loads((ROOT/path).read_text(encoding='utf-8'))
 
-assets=['index.html','template.schema.json','examples/label.json','examples/conformance.json']
+assets=['index.html','template.schema.json','examples/label.json','examples/image-label.json','examples/conformance.json']
 before={p:(ROOT/p).read_bytes() for p in assets}
 subprocess.run([sys.executable,str(ROOT/'build.py')],check=True)
 assert all((ROOT/p).read_bytes()==data for p,data in before.items()), 'Generated assets were stale'
@@ -77,7 +80,31 @@ clipped['elements'][0].update(x=-1, y=45, width=100, overflow='clip')
 validate(clipped,schema)
 assert schema['$defs']['text']['properties']['overflow']=={'const':'clip','default':'clip'}
 
+image_template=load('examples/image-label.json')
+validate(image_template,schema)
+image=image_template['elements'][-1]
+for mode in ['contain','cover','stretch']:
+    sample=deepcopy(image_template);sample['elements'][-1]['fit']=mode
+    validate(sample,schema)
+raw=base64.b64decode(image['src'].split(',',1)[1],validate=True)
+assert raw.startswith(b'\x89PNG\r\n\x1a\n')
+position=8; compressed=b''; width=height=None
+while position<len(raw):
+    size=struct.unpack('>I',raw[position:position+4])[0]
+    kind=raw[position+4:position+8];data=raw[position+8:position+8+size]
+    crc=struct.unpack('>I',raw[position+8+size:position+12+size])[0]
+    assert zlib.crc32(kind+data)&0xffffffff==crc
+    if kind==b'IHDR':width,height,depth,color,*_=struct.unpack('>IIBBBBB',data)
+    if kind==b'IDAT':compressed+=data
+    position+=12+size
+assert (width,height,depth,color)==(16,16,8,2)
+assert len(zlib.decompress(compressed))==16*(1+16*3)
+
 negative=[]
+for field,value in [('src','https://example.com/logo.png'),('src','data:image/png;base64,'),('src','data:image/svg+xml;base64,AAAA'),('fit','auto'),('threshold',256),('threshold',1.5),('width',0)]:
+    bad=deepcopy(image_template);bad['elements'][-1][field]=value;negative.append(bad)
+bad=deepcopy(image_template);del bad['elements'][-1]['src'];negative.append(bad)
+
 for field,value in [('unit','px'),('version','2.0'),('typo',True)]:
     bad=deepcopy(template);bad[field]=value;negative.append(bad)
 for field,value in [('fontSize',0),('rotation',45),('visible','false'),('x',-1001),('width',0),('fontSize',1.23456),('typo',1)]:
@@ -100,7 +127,7 @@ class Links(HTMLParser):
 
 page=(ROOT/'index.html').read_text(encoding='utf-8')
 parser=Links();parser.feed(page)
-assert parser.sections==14
+assert parser.sections==15
 assert page.index('全部能力总览') < page.index('范围与交付物')
 assert '###' not in page, 'Unrendered Markdown heading'
 assert len(re.findall(r'class="detail-link"',page))==len(re.findall(r'\[[^\]]+\]\(#[^)]+\)',(ROOT/"SPEC.md").read_text(encoding="utf-8")))
@@ -112,6 +139,8 @@ for link in parser.links:
 assert '<script src="assets/app.js">' in page
 assert 'TEXT_OVERFLOW' not in page and 'OUT_OF_BOUNDS' not in page
 assert '文字溢出不拦截打印' in page
+assert '<td>image</td><td>标志、图标、固定插图</td>' in page
+assert '图片模板' in page
 assert '打印任务' not in page and 'examples/job.json' not in page
 for phrase in ['原始资料兼容与取舍','doc/','参考资料','原资料']:
     assert phrase not in page and phrase not in (ROOT/'SPEC.md').read_text(encoding='utf-8')
@@ -120,5 +149,5 @@ vectors=load('examples/conformance.json')
 assert len(vectors['expressions'])==18
 for name in ['SPEC.md','README.md','build.py',*assets]:
     assert not re.search(r'\bMES\b',(ROOT/name).read_text(encoding='utf-8'),re.I), f'Unexpected domain-specific wording: {name}'
-print(f'PASS: deterministic build; 14 sections; {len(parser.links)} local links; original + all five element structures; {len(negative)} invalid templates rejected.')
+print(f'PASS: deterministic build; 15 sections; {len(parser.links)} local links; original + all six element structures; {len(negative)} invalid templates rejected.')
 print('Expression vectors supplied for engine implementers; no print engine is executed here.')

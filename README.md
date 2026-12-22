@@ -8,3 +8,5 @@
 - 执行 `python verify.py` 检查构建一致性、链接、示例与 Schema 结构。
 
 SPEC.md 是规范正文；template.schema.json 仅校验模板结构，表达式及跨字段语义仍以正文为准。本仓库不包含打印引擎。
+
+图片元素使用内嵌 PNG/JPEG；完整示例见 examples/image-label.json。图片源数据由 build.py 生成，示例不依赖外部文件。

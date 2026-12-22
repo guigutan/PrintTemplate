@@ -3,6 +3,9 @@ from pathlib import Path
 import html
 import json
 import re
+import base64
+import struct
+import zlib
 
 ROOT = Path(__file__).resolve().parent
 
@@ -50,6 +53,12 @@ defs = {
         'errorCorrection': {'enum': ['L','M','Q','H'], 'default': 'M'},
         'quietZoneModules': {'type': 'integer', 'minimum': 4, 'maximum': 16, 'default': 4}},
         ['x','y','size','content']),
+    'image': element('image', {**xy, **wh,
+        'src': {'type':'string', 'minLength':26, 'maxLength':349551,
+                'pattern':r'^data:image/(png|jpeg);base64,(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$'},
+        'fit': {'enum':['contain','cover','stretch'], 'default':'contain'},
+        'threshold': {'type':'integer','minimum':0,'maximum':255,'default':128}},
+        ['x','y','width','height','src']),
     'barcode': element('barcode', {**xy, **wh, 'content': string(4096, 1), 'format': {'const': 'code128'},
         'quietZoneModules': {'type': 'integer', 'minimum': 10, 'maximum': 30, 'default': 10}},
         ['x','y','width','height','content','format'])
@@ -80,6 +89,23 @@ template = {
     ]
 }
 save_json('examples/label.json', template)
+# Self-contained monochrome fixture: 16x16 RGB PNG, without external assets.
+def png_chunk(kind, payload):
+    return struct.pack('>I',len(payload))+kind+payload+struct.pack('>I',zlib.crc32(kind+payload)&0xffffffff)
+rows=[]
+for y in range(16):
+    row=bytearray([0])
+    for x in range(16):
+        black=(x in (1,14) and 1<=y<=14) or (y in (1,14) and 1<=x<=14) or (4<=x<=6 and 4<=y<=11) or (9<=x<=11 and 4<=y<=11)
+        row.extend([0 if black else 255]*3)
+    rows.append(bytes(row))
+png=b'\x89PNG\r\n\x1a\n'+png_chunk(b'IHDR',struct.pack('>IIBBBBB',16,16,8,2,0,0,0))+png_chunk(b'IDAT',zlib.compress(b''.join(rows)))+png_chunk(b'IEND',b'')
+image_template=json.loads(json.dumps(template))
+image_template['name']='含图片的信息标签'
+image_template['elements'][0]['width']=44
+image_template['elements'].append({'id':'logo','type':'image','x':50,'y':3,'width':7,'height':7,'src':'data:image/png;base64,'+base64.b64encode(png).decode('ascii'),'fit':'contain','threshold':128})
+save_json('examples/image-label.json',image_template)
+
 save_json('examples/conformance.json', {
     'version':'1.0','description':'起始一致性向量。expression 是解码后的表达式主体，expected 为未转文本的求值结果。',
     'context':{'currentTime':'2026-12-16T09:00:00+08:00'},
@@ -181,7 +207,7 @@ page='''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="通用标签 JSON 模板协议草案：布局、表达式、条码编码与渲染约束，含 Markdown 和 JSON Schema 下载。"><title>通用标签模板规范</title><link rel="stylesheet" href="assets/style.css"></head>
 <body><header><a class="brand" href="#"><span class="mark">▥</span> 标签模板</a><div class="header-right"><span class="draft">● 1.0 · 评审草案</span><a class="download" href="SPEC.md" download>下载 Markdown ↗</a></div></header>
 <aside><div class="sidebar-label">规范目录</div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索约束、字段、函数…" aria-label="搜索规范"><kbd>/</kbd></label><nav>''' +nav+'''</nav></aside>
-<main><div id="overview"><div class="overview-title"><h1>通用标签模板规范</h1><a class="example-download" href="examples/label.json" download>下载示例模板 ↓</a></div><p class="version-meta">1.0.0-draft.1 · 更新于 2026-12-16</p></div><div id="results" role="status" aria-live="polite"></div>'''+body+'''
-<section class="downloads" id="downloads"><h2>下载资源</h2><p>Markdown 适合提供给开发；Schema 用于结构校验。所有文件均可离线使用。</p><div class="resource-grid"><a href="SPEC.md" download><b>Markdown 规范 ↗</b><span>完整规则 · AI 阅读</span></a><a href="template.schema.json" download><b>JSON Schema ↗</b><span>Draft 2020-12 · 模板结构</span></a><a href="examples/label.json" download><b>示例模板 ↗</b><span>60×40mm · 信息标签</span></a><a href="examples/conformance.json" download><b>一致性向量 ↗</b><span>表达式 · 转义 · 几何</span></a></div></section></main><button id="top" aria-label="返回顶部">↑</button><script src="assets/app.js"></script></body></html>'''
+<main><div id="overview"><div class="overview-title"><h1>通用标签模板规范</h1><a class="example-download" href="examples/label.json" download>下载示例模板 ↓</a></div><p class="version-meta">1.0.0-draft.1 · 更新于 2026-12-22</p></div><div id="results" role="status" aria-live="polite"></div>'''+body+'''
+<section class="downloads" id="downloads"><h2>下载资源</h2><p>Markdown 适合提供给开发；Schema 用于结构校验。所有文件均可离线使用。</p><div class="resource-grid"><a href="SPEC.md" download><b>Markdown 规范 ↗</b><span>完整规则 · AI 阅读</span></a><a href="template.schema.json" download><b>JSON Schema ↗</b><span>Draft 2020-12 · 模板结构</span></a><a href="examples/label.json" download><b>示例模板 ↗</b><span>60×40mm · 信息标签</span></a><a href="examples/image-label.json" download><b>图片模板 ↗</b><span>内嵌 PNG · 完整示例</span></a><a href="examples/conformance.json" download><b>一致性向量 ↗</b><span>表达式 · 转义 · 几何</span></a></div></section></main><button id="top" aria-label="返回顶部">↑</button><script src="assets/app.js"></script></body></html>'''
 (ROOT/'index.html').write_text(page, encoding='utf-8')
 print('Built index.html, template.schema.json and examples/*.json')
