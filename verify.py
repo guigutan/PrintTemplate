@@ -65,6 +65,16 @@ def validate(value, rule):
         if 'exclusiveMinimum' in rule: assert value>rule['exclusiveMinimum'],'exclusiveMinimum'
         if 'multipleOf' in rule: assert Decimal(str(value))%Decimal(str(rule['multipleOf']))==0,'multipleOf'
 
+# Element IDs accept Chinese in every element schema; variable syntax is unchanged.
+for definition in schema['$defs'].values():
+    id_rule=definition['properties']['id']
+    for value in ['产品名称','二维码_SN01','中文-编号2','_测试','A1','中'*64,'\u3400']:
+        validate(value,id_rule)
+    for value in ['', '1中文', '含 空格', '产品。名称', '中'*65, '测试\n', '测试😀']:
+        try: validate(value,id_rule)
+        except AssertionError: pass
+        else: raise AssertionError('Invalid ID accepted: '+repr(value))
+
 template=load('examples/label.json')
 validate(template,schema)
 validate(load('doc/打印模板demo.json'),schema)

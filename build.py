@@ -26,7 +26,7 @@ def obj(properties, required=()):
             'additionalProperties': False}
 
 common = {
-    'id': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z0-9_-]{0,63}$'},
+    'id': {'type': 'string', 'pattern': r'^[A-Za-z_\u3400-\u4DBF\u4E00-\u9FFF][A-Za-z0-9_\u3400-\u4DBF\u4E00-\u9FFF-]{0,63}(?![\s\S])'},
     'rotation': {'enum': [0, 90, 180, 270], 'default': 0},
     'visible': {'oneOf': [{'type': 'boolean'}, {'type': 'string', 'pattern': r'^\$\{[\s\S]+\}$', 'maxLength': 1027}], 'default': True}
 }
